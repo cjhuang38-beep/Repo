@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>鮮選市集 - 生鮮食材線上直送</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap');
+    body { font-family: 'Noto Sans TC', sans-serif; }
+    .font-display { font-family: 'Noto Serif TC', serif; }
+
+    .bg-cream { background-color: #FAF9F3; }
+    .text-brand { color: #2F5233; }
+    .bg-brand { background-color: #2F5233; }
+    .hover-bg-brand:hover { background-color: #1E3A24; }
+    .border-brand { border-color: #2F5233; }
+    .text-accent { color: #B8792E; }
+    .bg-accent { background-color: #B8792E; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translate(-50%, 20px); }
+      to   { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .animate-fade-in-up { animation: fadeInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .animate-pop-in { animation: popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+</head>
+<body class="bg-cream text-stone-800 min-h-screen relative overflow-x-hidden">
+
+  <!-- 導覽列 -->
+  <nav class="fixed top-0 w-full bg-white/80 backdrop-blur-md z-40 border-b border-stone-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <button class="sm:hidden text-stone-600 hover:text-stone-900 focus:outline-none">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+        <h1 class="text-2xl font-display font-bold text-brand tracking-wider cursor-pointer">鮮選市集</h1>
+      </div>
+      <div class="hidden sm:flex items-center space-x-8 text-sm text-stone-600 font-medium tracking-wide">
+        <a href="#" class="hover:text-brand transition-colors">今日到貨</a>
+        <a href="#" class="hover:text-brand transition-colors">所有商品</a>
+        <a href="#" class="hover:text-brand transition-colors">關於我們</a>
+      </div>
+      <div class="flex items-center space-x-6">
+        <button class="text-stone-600 hover:text-brand transition-colors hidden sm:block focus:outline-none">
+          <i data-lucide="search" class="w-5 h-5"></i>
+        </button>
+        <button id="cartBtn" class="relative text-stone-600 hover:text-brand transition-colors flex items-center gap-2 focus:outline-none">
+          <i data-lucide="shopping-basket" class="w-6 h-6"></i>
+          <span class="hidden sm:inline font-medium">購物車</span>
+          <span id="cartBadge" class="hidden absolute -top-2 -right-2 sm:-top-2 sm:right-10 bg-brand text-white text-xs font-bold h-5 w-5 rounded-full flex items-center justify-center border-2 border-white shadow-sm">0</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 主視覺 -->
+  <section class="pt-28 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="relative h-[60vh] min-h-[400px] w-full rounded-2xl overflow-hidden shadow-xl group">
+      <img src="https://images.unsplash.com/photo-1488459716781-31db52582fe9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80" alt="產地直送新鮮蔬果" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+      <div class="absolute bottom-8 left-8 sm:bottom-12 sm:left-12 bg-white/95 backdrop-blur-sm p-6 sm:p-8 rounded-xl max-w-sm shadow-2xl">
+        <h2 class="text-2xl sm:text-3xl font-display font-bold text-stone-800 mb-2">今日產地直送</h2>
+        <p class="text-stone-500 text-sm sm:text-base mb-6 leading-relaxed">嚴選在地小農與優質廠商，蔬果、肉品、海鮮、乳製品每日新鮮到貨，讓餐桌天天有好食材。</p>
+        <button onclick="document.getElementById('productGrid').scrollIntoView({behavior:'smooth'})" class="bg-brand hover-bg-brand text-white px-6 py-3 rounded-full text-sm font-medium transition-colors shadow-md flex items-center gap-2 group/btn">
+          <span>立即選購</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 transition-transform group-hover/btn:translate-x-1"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 商品列表 -->
+  <section class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="flex items-center justify-between mb-10">
+      <h3 class="text-xl font-bold text-stone-800 border-l-4 border-brand pl-4 tracking-wide">本週嚴選食材</h3>
+    </div>
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12"></div>
+  </section>
+
+  <!-- 頁尾 -->
+  <footer class="bg-white border-t border-stone-200 py-12 text-center text-stone-500 text-sm">
+    <p>© 2026 鮮選市集 Fresh Market. All rights reserved.</p>
+  </footer>
+
+  <!-- 購物車側邊欄 -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 overflow-hidden hidden">
+    <div id="cartOverlay" class="absolute inset-0 bg-stone-900/40 backdrop-blur-sm transition-opacity duration-300"></div>
+    <div class="absolute inset-y-0 right-0 max-w-md w-full bg-white shadow-2xl flex flex-col transform transition-transform duration-300 translate-x-full" id="drawerBody">
+      <div class="px-6 py-5 border-b border-stone-100 flex items-center justify-between bg-stone-50/50">
+        <h2 class="text-xl font-bold text-stone-800 flex items-center gap-2">
+          <i data-lucide="shopping-basket" class="text-brand w-6 h-6"></i>
+          <span>購物車</span>
+          <span id="drawerCount" class="text-sm bg-stone-200 text-stone-700 px-2 py-0.5 rounded-full font-semibold">0</span>
+        </h2>
+        <button id="closeCartBtn" class="p-2 text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-full transition-colors focus:outline-none">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-6 flex flex-col gap-6"></div>
+      <div id="cartFooter" class="border-t border-stone-100 p-6 bg-stone-50 hidden">
+        <div class="flex justify-between items-center mb-6">
+          <span class="text-stone-600">總計金額</span>
+          <span id="cartTotalAmount" class="text-2xl font-bold text-brand">NT$ 0</span>
+        </div>
+        <button id="checkoutBtn" class="w-full bg-brand hover-bg-brand text-white py-4 rounded-xl font-bold text-lg transition-colors flex justify-center items-center gap-2 shadow-md">
+          <span>填寫聯絡資訊</span>
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 客戶資料 Modal -->
+  <div id="customerModal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-center justify-center px-4 hidden">
+    <div class="bg-white p-6 sm:p-8 rounded-2xl max-w-lg w-full shadow-2xl transform scale-95 opacity-0 transition-all duration-300" id="customerModalBody">
+      <div class="flex justify-between items-center border-b border-stone-100 pb-4 mb-6">
+        <h3 class="text-xl font-bold text-stone-800 flex items-center gap-2">
+          <i data-lucide="clipboard-list" class="text-brand w-6 h-6"></i>
+          <span>確認訂購人資訊</span>
+        </h3>
+        <button id="closeCustomerBtn" class="text-stone-400 hover:text-stone-600 p-1 rounded-full hover:bg-stone-50 transition-colors focus:outline-none">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="orderForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-stone-700 mb-1 flex items-center gap-1.5">
+            <i data-lucide="user" class="w-4 h-4 text-stone-400"></i> 訂購人姓名 <span class="text-red-500">*</span>
+          </label>
+          <input type="text" id="custName" required placeholder="請輸入姓名"
+            class="w-full px-4 py-2.5 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2F5233]/20 focus:border-brand transition-all text-sm bg-stone-50/50" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-stone-700 mb-1 flex items-center gap-1.5">
+            <i data-lucide="phone" class="w-4 h-4 text-stone-400"></i> 行動電話 <span class="text-red-500">*</span>
+          </label>
+          <input type="tel" id="custPhone" required placeholder="請輸入手機號碼 (例: 0912345678)" pattern="^09[0-9]{8}$"
+            class="w-full px-4 py-2.5 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2F5233]/20 focus:border-brand transition-all text-sm bg-stone-50/50" />
+          <p class="text-stone-400 text-xs mt-1 flex items-start gap-1">
+            <i data-lucide="info" class="w-3.5 h-3.5 mt-0.5 shrink-0"></i>
+            <span>我們將以此電話與您確認取貨/送達方式、到貨時間及付款事宜，請確保號碼正確。</span>
+          </p>
+        </div>
+        <div class="pt-4 border-t border-stone-100 flex gap-3">
+          <button type="button" id="backToCartBtn"
+            class="w-1/3 border border-stone-200 text-stone-600 py-3 rounded-xl font-medium text-sm transition-colors hover:bg-stone-50 focus:outline-none">
+            返回購物車
+          </button>
+          <button type="submit" id="submitOrderBtn"
+            class="w-2/3 bg-brand hover-bg-brand text-white py-3 rounded-xl font-bold text-sm transition-colors flex justify-center items-center gap-2 shadow-md focus:outline-none">
+            <span id="submitBtnText">送出訂單</span>
+            <div id="submitSpinner" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin hidden"></div>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-stone-800 text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 hidden">
+    <i data-lucide="check-circle-2" class="text-green-400 w-5 h-5"></i>
+    <span id="toastText" class="text-sm font-medium">已將商品加入購物車</span>
+  </div>
+
+  <!-- 結帳成功彈窗 -->
+  <div id="successModal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-center justify-center px-4 hidden">
+    <div class="bg-white p-8 rounded-2xl max-w-sm w-full text-center shadow-2xl transform scale-95 opacity-0 transition-all duration-300" id="modalBody">
+      <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+        <i data-lucide="check-circle-2" class="text-green-600 w-10 h-10"></i>
+      </div>
+      <h3 class="text-2xl font-bold text-stone-800 mb-2">訂單已成功送出！</h3>
+      <p class="text-stone-500 mb-8 leading-relaxed">
+        感謝您的訂購！訂單已成功寫入資料庫，我們將盡快致電與您確認取貨/送達方式及付款事宜。
+      </p>
+      <button id="modalCloseBtn" class="w-full bg-brand hover-bg-brand text-white py-3 rounded-xl font-medium transition-colors shadow-sm focus:outline-none">
+        繼續選購
+      </button>
+    </div>
+  </div>
+
+  <!-- 錯誤提示 Modal -->
+  <div id="errorModal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-center justify-center px-4 hidden">
+    <div class="bg-white p-8 rounded-2xl max-w-sm w-full text-center shadow-2xl transform scale-95 opacity-0 transition-all duration-300" id="errorModalBody">
+      <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
+        <i data-lucide="alert-circle" class="text-red-500 w-10 h-10"></i>
+      </div>
+      <h3 class="text-2xl font-bold text-stone-800 mb-2">訂單送出失敗</h3>
+      <p id="errorMessage" class="text-stone-500 mb-8 leading-relaxed text-sm">發生未知錯誤，請稍後再試。</p>
+      <button id="errorCloseBtn" class="w-full border border-stone-200 text-stone-600 py-3 rounded-xl font-medium transition-colors hover:bg-stone-50 focus:outline-none">
+        關閉
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       Supabase 整合與主要邏輯
+       ===================================================== -->
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    // ─────────────────────────────────────────────────────
+    //  🔧 Supabase 設定區（沿用原本專案設定，未變更）
+    // ─────────────────────────────────────────────────────
+    const SUPABASE_URL  = 'https://reaqhkhsiicelfczgyww.supabase.co';
+    const SUPABASE_KEY  = 'sb_publishable_ucJvkBu9yz2F0HwdKIvyTA_DMHpLVSq';
+    const ORDERS_TABLE  = 'ai_orders'; // 對應新建立的資料表名稱
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // ─────────────────────────────────────────────────────
+    //  商品資料（食材）
+    // ─────────────────────────────────────────────────────
+    const PRODUCTS = [
+      { id: 1, name: "台灣鮮採高麗菜",         description: "在地小農直送，脆甜多汁",       price: 65,  image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+      { id: 2, name: "溫室三色彩椒",           description: "溫室栽培，色澤鮮豔口感清甜",   price: 120, image: "https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+      { id: 3, name: "美國富士蘋果(6入)",       description: "香甜多汁，果肉細緻",           price: 189, image: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+      { id: 4, name: "智利藍莓 (125g)",        description: "顆粒飽滿，富含花青素",         price: 159, image: "https://images.unsplash.com/photo-1498557850523-fd3d118b962e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+      { id: 5, name: "特選豬五花肉片 (300g)",   description: "產地直送，油花均勻適合火鍋",   price: 220, image: "https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+      { id: 6, name: "挪威鮭魚菲力 (200g)",     description: "低溫直送，肉質細嫩無腥味",     price: 280, image: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+      { id: 7, name: "牧場鮮乳 (936ml)",        description: "當日鮮乳，濃醇香甜",           price: 108, image: "https://images.unsplash.com/photo-1550583724-b2692b85b150?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+      { id: 8, name: "溫體土雞蛋 (10入)",       description: "產地直送，蛋黃飽滿營養",       price: 95,  image: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" }
+    ];
+
+    // ─────────────────────────────────────────────────────
+    //  全域狀態
+    // ─────────────────────────────────────────────────────
+    let cart = [];
+
+    // ─────────────────────────────────────────────────────
+    //  DOM 節點
+    // ─────────────────────────────────────────────────────
+    const productGrid       = document.getElementById('productGrid');
+    const cartBtn           = document.getElementById('cartBtn');
+    const cartBadge         = document.getElementById('cartBadge');
+    const cartDrawer        = document.getElementById('cartDrawer');
+    const cartOverlay       = document.getElementById('cartOverlay');
+    const drawerBody        = document.getElementById('drawerBody');
+    const closeCartBtn      = document.getElementById('closeCartBtn');
+    const cartItemsContainer= document.getElementById('cartItemsContainer');
+    const cartFooter        = document.getElementById('cartFooter');
+    const cartTotalAmount   = document.getElementById('cartTotalAmount');
+    const drawerCount       = document.getElementById('drawerCount');
+    const toast             = document.getElementById('toast');
+    const toastText         = document.getElementById('toastText');
+    const checkoutBtn       = document.getElementById('checkoutBtn');
+    const customerModal     = document.getElementById('customerModal');
+    const customerModalBody = document.getElementById('customerModalBody');
+    const closeCustomerBtn  = document.getElementById('closeCustomerBtn');
+    const backToCartBtn     = document.getElementById('backToCartBtn');
+    const orderForm         = document.getElementById('orderForm');
+    const submitOrderBtn    = document.getElementById('submitOrderBtn');
+    const submitBtnText     = document.getElementById('submitBtnText');
+    const submitSpinner     = document.getElementById('submitSpinner');
+    const successModal      = document.getElementById('successModal');
+    const modalBody         = document.getElementById('modalBody');
+    const modalCloseBtn     = document.getElementById('modalCloseBtn');
+    const errorModal        = document.getElementById('errorModal');
+    const errorModalBody    = document.getElementById('errorModalBody');
+    const errorMessage      = document.getElementById('errorMessage');
+    const errorCloseBtn     = document.getElementById('errorCloseBtn');
+
+    // ─────────────────────────────────────────────────────
+    //  商品渲染
+    // ─────────────────────────────────────────────────────
+    function renderProducts() {
+      productGrid.innerHTML = PRODUCTS.map(p => `
+        <div class="group flex flex-col h-full cursor-pointer" onclick="handleAddToCart(${p.id})">
+          <div class="relative aspect-square overflow-hidden rounded-xl bg-stone-100 mb-4 shadow-sm group-hover:shadow-md transition-shadow">
+            <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" />
+            <button class="absolute bottom-4 left-1/2 -translate-x-1/2 w-11/12 bg-white/90 backdrop-blur-md text-brand font-medium py-3 rounded-lg opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hover:bg-[#2F5233] hover:text-white flex justify-center items-center gap-2 shadow-lg">
+              <i data-lucide="shopping-basket" class="w-4 h-4"></i> 加入購物車
+            </button>
+          </div>
+          <div class="text-center mt-auto flex flex-col items-center">
+            <h4 class="text-base font-bold text-stone-800 mb-1">${p.name}</h4>
+            <p class="text-stone-500 text-xs mb-1.5">${p.description}</p>
+            <p class="text-brand font-semibold">NT$ ${p.price.toLocaleString()}</p>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // ─────────────────────────────────────────────────────
+    //  購物車邏輯
+    // ─────────────────────────────────────────────────────
+    function handleAddToCart(productId) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+      const existing = cart.find(i => i.id === productId);
+      if (existing) { existing.quantity += 1; } else { cart.push({ ...product, quantity: 1 }); }
+      updateCartUI();
+      showToast(`已將 ${product.name} 加入購物車`);
+    }
+
+    function updateCartUI() {
+      const totalCount  = cart.reduce((a, i) => a + i.quantity, 0);
+      const totalAmount = cart.reduce((a, i) => a + i.price * i.quantity, 0);
+
+      cartBadge.textContent = totalCount;
+      totalCount > 0 ? cartBadge.classList.remove('hidden') : cartBadge.classList.add('hidden');
+      drawerCount.textContent = totalCount;
+
+      if (cart.length === 0) {
+        cartItemsContainer.innerHTML = `
+          <div class="flex flex-col items-center justify-center h-full text-stone-400 gap-4 mt-12">
+            <i data-lucide="shopping-basket" class="w-16 h-16 opacity-20"></i>
+            <p>您的購物車目前是空的</p>
+            <button onclick="toggleDrawer(false)" class="text-brand font-medium border border-brand px-6 py-2 rounded-full mt-2 hover:bg-brand hover:text-white transition-colors focus:outline-none">去逛逛商品</button>
+          </div>`;
+        cartFooter.classList.add('hidden');
+      } else {
+        cartItemsContainer.innerHTML = cart.map(item => `
+          <div class="flex gap-4 items-center bg-white border border-stone-100 p-3 rounded-xl shadow-sm">
+            <img src="${item.image}" alt="${item.name}" class="w-20 h-20 object-cover rounded-lg" />
+            <div class="flex-1 min-w-0">
+              <h4 class="text-sm font-bold text-stone-800 truncate mb-1">${item.name}</h4>
+              <p class="text-brand font-semibold text-sm mb-3">NT$ ${item.price.toLocaleString()}</p>
+              <div class="flex items-center gap-3 bg-stone-50 rounded-lg w-fit border border-stone-200 p-1">
+                <button onclick="changeQuantity(${item.id}, -1)" class="w-6 h-6 flex items-center justify-center text-stone-500 hover:text-stone-800 hover:bg-stone-200 rounded transition-colors focus:outline-none">
+                  <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                </button>
+                <span class="text-sm font-medium w-6 text-center">${item.quantity}</span>
+                <button onclick="changeQuantity(${item.id}, 1)" class="w-6 h-6 flex items-center justify-center text-stone-500 hover:text-stone-800 hover:bg-stone-200 rounded transition-colors focus:outline-none">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+            <button onclick="removeItemFromCart(${item.id})" class="p-2 text-stone-300 hover:text-red-500 transition-colors self-start focus:outline-none" title="移除商品">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>`).join('');
+        cartTotalAmount.textContent = `NT$ ${totalAmount.toLocaleString()}`;
+        cartFooter.classList.remove('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function changeQuantity(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (item) { const q = item.quantity + delta; if (q > 0) item.quantity = q; }
+      updateCartUI();
+    }
+
+    function removeItemFromCart(id) {
+      cart = cart.filter(i => i.id !== id);
+      updateCartUI();
+    }
+
+    // ─────────────────────────────────────────────────────
+    //  抽屜 & Modal 開關
+    // ─────────────────────────────────────────────────────
+    function toggleDrawer(open) {
+      if (open) {
+        cartDrawer.classList.remove('hidden');
+        setTimeout(() => drawerBody.classList.remove('translate-x-full'), 50);
+      } else {
+        drawerBody.classList.add('translate-x-full');
+        setTimeout(() => cartDrawer.classList.add('hidden'), 300);
+      }
+    }
+
+    function toggleCustomerModal(open) {
+      if (open) {
+        customerModal.classList.remove('hidden');
+        setTimeout(() => { customerModalBody.classList.remove('scale-95', 'opacity-0'); customerModalBody.classList.add('scale-100', 'opacity-100'); }, 50);
+      } else {
+        customerModalBody.classList.remove('scale-100', 'opacity-100');
+        customerModalBody.classList.add('scale-95', 'opacity-0');
+        setTimeout(() => customerModal.classList.add('hidden'), 300);
+      }
+    }
+
+    function showSuccessModal() {
+      successModal.classList.remove('hidden');
+      setTimeout(() => { modalBody.classList.remove('scale-95', 'opacity-0'); modalBody.classList.add('scale-100', 'opacity-100'); }, 50);
+    }
+
+    function hideSuccessModal() {
+      modalBody.classList.remove('scale-100', 'opacity-100');
+      modalBody.classList.add('scale-95', 'opacity-0');
+      setTimeout(() => successModal.classList.add('hidden'), 300);
+    }
+
+    function showErrorModal(msg) {
+      errorMessage.textContent = msg || '發生未知錯誤，請稍後再試。';
+      errorModal.classList.remove('hidden');
+      setTimeout(() => { errorModalBody.classList.remove('scale-95', 'opacity-0'); errorModalBody.classList.add('scale-100', 'opacity-100'); }, 50);
+    }
+
+    function hideErrorModal() {
+      errorModalBody.classList.remove('scale-100', 'opacity-100');
+      errorModalBody.classList.add('scale-95', 'opacity-0');
+      setTimeout(() => errorModal.classList.add('hidden'), 300);
+    }
+
+    // ─────────────────────────────────────────────────────
+    //  Toast
+    // ─────────────────────────────────────────────────────
+    let toastTimeout;
+    function showToast(message) {
+      toastText.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('animate-fade-in-up');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => { toast.classList.remove('animate-fade-in-up'); toast.classList.add('hidden'); }, 3000);
+    }
+
+    // ─────────────────────────────────────────────────────
+    //  送出訂單 → 寫入 Supabase (對應 ai_orders 資料表結構)
+    //  ai_orders 欄位：customer_name, customer_phone, items, total_amount, status
+    //  (id / created_at 由資料庫自動產生，不需前端提供)
+    // ─────────────────────────────────────────────────────
+    async function handleOrderSubmit(e) {
+      e.preventDefault();
+
+      const name  = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+
+      if (!name || !phone) {
+        alert('請確認姓名與電話皆已填寫。');
+        return;
+      }
+
+      if (cart.length === 0) {
+        showErrorModal('購物車是空的，請先選購商品。');
+        return;
+      }
+
+      // 啟用載入動畫
+      submitBtnText.classList.add('hidden');
+      submitSpinner.classList.remove('hidden');
+      submitOrderBtn.disabled = true;
+
+      const totalAmount = cart.reduce((a, i) => a + i.price * i.quantity, 0);
+
+      // ── 組裝寫入 Supabase 的資料結構，對齊 ai_orders 資料表欄位 ──
+      const orderRecord = {
+        customer_name:  name,
+        customer_phone: phone,
+        items: cart.map(i => ({
+          name:     i.name,
+          price:    i.price,
+          quantity: i.quantity
+        })),
+        total_amount: totalAmount,
+        status: 'pending'   // pending / confirmed / shipped / cancelled
+      };
+
+      try {
+        // 注意：這裡刻意不加 .select()。
+        // 因為資料庫只開放 anon 角色「新增(insert)」權限，
+        // 沒有開放「讀取(select)」權限（保護客戶姓名/電話等個資），
+        // 若加上 .select() 讀回剛新增的資料，會因為沒有 SELECT policy 而報錯。
+        const { error } = await supabase
+          .from(ORDERS_TABLE)
+          .insert([orderRecord]);
+
+        if (error) throw error;
+
+        console.log('✅ 訂單已寫入 Supabase：', orderRecord);
+
+        // 清除狀態
+        cart = [];
+        orderForm.reset();
+        updateCartUI();
+
+        // 關閉 Modal，顯示成功
+        toggleCustomerModal(false);
+        setTimeout(showSuccessModal, 350);
+
+      } catch (err) {
+        console.error('❌ Supabase 寫入失敗：', err);
+        showErrorModal(`資料庫寫入失敗：${err.message}`);
+      } finally {
+        // 恢復按鈕狀態
+        submitBtnText.classList.remove('hidden');
+        submitSpinner.classList.add('hidden');
+        submitOrderBtn.disabled = false;
+      }
+    }
+
+    // ─────────────────────────────────────────────────────
+    //  事件監聽
+    // ─────────────────────────────────────────────────────
+    cartBtn.addEventListener('click',         () => toggleDrawer(true));
+    closeCartBtn.addEventListener('click',    () => toggleDrawer(false));
+    cartOverlay.addEventListener('click',     () => toggleDrawer(false));
+    checkoutBtn.addEventListener('click',     () => { toggleDrawer(false); toggleCustomerModal(true); });
+    closeCustomerBtn.addEventListener('click',() => toggleCustomerModal(false));
+    backToCartBtn.addEventListener('click',   () => { toggleCustomerModal(false); toggleDrawer(true); });
+    orderForm.addEventListener('submit',      handleOrderSubmit);
+    modalCloseBtn.addEventListener('click',   hideSuccessModal);
+    errorCloseBtn.addEventListener('click',   hideErrorModal);
+
+    // 綁定至 window 供 HTML inline onclick 使用
+    window.handleAddToCart     = handleAddToCart;
+    window.changeQuantity      = changeQuantity;
+    window.removeItemFromCart  = removeItemFromCart;
+    window.toggleDrawer        = toggleDrawer;
+
+    // ─────────────────────────────────────────────────────
+    //  初始化
+    // ─────────────────────────────────────────────────────
+    window.onload = () => {
+      renderProducts();
+      updateCartUI();
+    };
+  </script>
+</body>
+</html>
